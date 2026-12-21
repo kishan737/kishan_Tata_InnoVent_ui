@@ -70,6 +70,16 @@ const LOOKS = {
     ambient: [0xffffff, 0.7], hemi: [0xffffff, 0x9aa0a6, 0.55], sun: [0xffffff, 0.85],
   },
 };
+// "dark": the dark Windows theme. Neutral grays, no luminous blue.
+LOOKS.dark = {
+  bg: 0x1e1e1e, slab: 0x262628, wall: 0x2d2d30, window: 0x3a4652,
+  body: 0x5a5f66, bodyTripped: 0x34373b, wire: 0x4a4e54, pipe: 0x3f6f8f,
+  holo: 0x75797f, holoBright: 0x3794ff, grid: 0x303033, flow: 0x5ca0e0, coolant: 0x5ca0e0,
+  red: 0xf25c5c, amber: 0xf0a020, teal: 0x4cc24c, sel: 0x3794ff, text: "#f1f1f1",
+  plateBg: "rgba(30, 30, 30, 0.94)", plateEdge: "#555558", plateFont: "'Microsoft Sans Serif', Tahoma, sans-serif",
+  ambient: [0xffffff, 0.55], hemi: [0xdddddd, 0x1e1e1e, 0.5], sun: [0xffffff, 0.8],
+};
+LOOKS.light.plateFont = "'Microsoft Sans Serif', Tahoma, sans-serif";
 const C = { ...LOOKS.holo };
 const GAP = 50, PSU_W = 34, BUS_Y = 122, ROW_Z = 62, PIPE_Y = 3;
 

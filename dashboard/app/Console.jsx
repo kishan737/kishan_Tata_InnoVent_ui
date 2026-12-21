@@ -25,7 +25,7 @@ import { usePref } from "./Fold";
 const LAY_KEY = "visr.layout";
 const TXT_KEY = "visr.text";
 const LAY_VAR = { colL: "--col-l", colR: "--col-r", logH: "--log-h", tabsH: "--tabs-h", actionsH: "--actions-h" };
-export default function Console({ d, look }) {
+export default function Console({ d, look, theme }) {
   const [mock, setMock] = useState("incident");
   const [plane, setPlane] = useState("floor");   // map: plant floor | edge stack
   const [view, setViewReq] = useState({ mode: "3d", n: 0 });   // floor camera preset request
@@ -89,7 +89,7 @@ export default function Console({ d, look }) {
 
   return (
     <main className={`console${focus ? " focus" : ""}`} style={layStyle}>
-      <CommandBar d={d} review={review} text={{ size: txt, setSize: setText }} />
+      <CommandBar theme={theme} d={d} review={review} text={{ size: txt, setSize: setText }} />
       <div className="col col-l">
         <Panel id="assets" title="Assets">
           <Assets plant={d.plant} hist={hist} sel={sel} onSelect={(id) => onPick("asset", id)} statusOf={d.derived.statusOf} />

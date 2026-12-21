@@ -43,7 +43,7 @@ function TextSize({ size, setSize }) {
   );
 }
 
-export default function CommandBar({ d, review, text }) {
+export default function CommandBar({ d, review, text, theme }) {
   const svc = d.health?.services || {};
   const plcs = d.fleet?.plcs || [];
   const run = plcs.filter((p) => p.state === "RUN").length;
@@ -91,6 +91,12 @@ export default function CommandBar({ d, review, text }) {
       <div className="cmd-right">
         {DEV && review && <Review {...review} />}
         {text && <TextSize {...text} />}
+        {theme && (
+          <div className="seg theme-sw" role="group" aria-label="theme">
+            <button className={theme.theme === "light" ? "on" : ""} onClick={() => theme.setTheme("light")}>Light</button>
+            <button className={theme.theme === "dark" ? "on" : ""} onClick={() => theme.setTheme("dark")}>Dark</button>
+          </div>
+        )}
         <span className={`clock${clockSt}`} title={d.feedErr ? `last failed call: ${d.feedErr.what}` : "every panel refreshes every 5 s"}>{d.updated ? istTime(d.updated) : "…"} IST</span>
       </div>
     </header>
