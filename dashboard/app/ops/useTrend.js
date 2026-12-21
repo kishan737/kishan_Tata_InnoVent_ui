@@ -29,7 +29,7 @@ function seed(now, plant, faulty) {
   for (let i = 0; i < n; i++) {
     const t = now - (n - i) * step;
     const left = n - i;                     // samples before now
-    const row = { t };
+    const row = { t, calm: !faulty || left > onset };
     for (const [k, v] of Object.entries(cur)) {
       if (v == null) continue;
       const calm = faulty && CALM[k] != null ? CALM[k] : v;
@@ -52,7 +52,7 @@ export default function useTrend(plant, faulty) {
     seen.current = plant;
     const now = Date.now() / 1000;
     if (DEV && !rows.current.length) rows.current = seed(now, plant, faulty);
-    rows.current.push({ t: now, ...keysOf(plant) });
+    rows.current.push({ t: now, calm: !faulty, ...keysOf(plant) });
     while (rows.current.length && rows.current[0].t < now - WINDOW_S) rows.current.shift();
   }
   return rows.current;

@@ -14,6 +14,16 @@ const barlow = localFont({
   display: "swap",
 });
 
+// Barlow Condensed: annotations on the drawing sheet (tags, ratings, zone references).
+const cond = localFont({
+  src: [
+    { path: "../fonts/barlow-condensed-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/barlow-condensed-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-cond",
+  display: "swap",
+});
+
 export default function OpsLayout({ children }) {
-  return <div className={`ops-root ${barlow.variable}`}>{children}</div>;
+  return <div className={`ops-root ${barlow.variable} ${cond.variable}`}>{children}</div>;
 }

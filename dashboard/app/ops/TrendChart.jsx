@@ -27,7 +27,7 @@ function useBox() {
   return [ref, box];
 }
 
-export default function TrendChart({ title, unit, lines, limit, minSpan = 1, note }) {
+export default function TrendChart({ title, unit, lines, limit, band, minSpan = 1, note }) {
   const [ref, box] = useBox();
   const W = box?.w || 400, H = box?.h || 160;
   const pts = lines.flatMap((l) => l.data);
@@ -37,6 +37,7 @@ export default function TrendChart({ title, unit, lines, limit, minSpan = 1, not
   let lo = pts.length ? Math.min(...pts.map((p) => p[1])) : 0;
   let hi = pts.length ? Math.max(...pts.map((p) => p[1])) : 1;
   if (limit != null) { hi = Math.max(hi, limit.value); lo = Math.min(lo, limit.value); }
+  if (band) { hi = Math.max(hi, band.hi); lo = Math.min(lo, band.lo); }
   if (hi - lo < minSpan) { const c = (hi + lo) / 2; lo = c - minSpan / 2; hi = c + minSpan / 2; }
   const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
   const step = niceStep(hi - lo);
@@ -56,11 +57,13 @@ export default function TrendChart({ title, unit, lines, limit, minSpan = 1, not
           {lines.map((l) => (
             <span key={l.label} className={l.cls}><i />{l.label}{l.last != null && <em>{l.last}</em>}</span>
           ))}
+          {band && <span className="nb"><i />normal</span>}
           {limit && <span className="lim"><i />{limit.label}</span>}
         </span>
       </figcaption>
       <div className="tbox" ref={ref}>
       {box && <svg width={W} height={H} role="img" aria-label={`${title} over the last 15 minutes`}>
+        {band && <rect x={L} width={W - L - R} y={y(band.hi)} height={Math.max(1, y(band.lo) - y(band.hi))} className="band" />}
         {ticks.map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="grid" />

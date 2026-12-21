@@ -33,13 +33,14 @@ export function roles(d) {
   if (root) affected.delete(root);
   const tripped = new Set(inc?.tripped || []);
   const forecast = new Set([...(g.incipient || []).map((f) => f.pod), ...(inc?.cards || []).map((c) => c.pod)]);
-  return { inc, root, affected, tripped, forecast };
+  return { inc, root, affected, tripped, forecast, rootRail: root ? d.plant?.devices?.[root]?.rail || null : null };
 }
 
 export function roleOf(name, r) {
   if (r.tripped.has(name)) return "alarm";
   if (name === r.root) return "alarm";
   if (r.affected.has(name) || r.forecast.has(name)) return "warn";
+  if (r.root && RAIL_NAME[name] && r.rootRail === name) return "warn";
   return "ok";
 }
 
@@ -71,8 +72,10 @@ export function alarms(d, r) {
     out.push({ level: "alarm", asset: r.root, title: "Root cause", text: reason || `${r.root} draws ${fmt1(x?.amps)} A`, ts: at(r.root) });
   }
   for (const n of r.tripped) out.push({ level: "alarm", asset: n, title: "Tripped", text: `${n} tripped on high temperature`, ts: inc?.opened_ts });
+  // a rail is in warning when the engine puts it on the fault's path (the root's rail, or a rail in
+  // the chain): the engine judges deviation from the learned baseline, not a fixed volt limit
   for (const [rn, rail] of Object.entries(p.rails || {})) {
-    if (rail.volts != null && rail.volts < 384) out.push({ level: "warn", asset: rn, title: "Low voltage", text: `${railName(rn)} at ${fmt1(rail.volts)} V`, ts: inc?.opened_ts });
+    if (r.affected.has(rn) || (r.root && dev[r.root]?.rail === rn)) out.push({ level: "warn", asset: rn, title: "Voltage sag", text: `${railName(rn)} (${rn}) at ${fmt1(rail.volts)} V`, ts: inc?.opened_ts });
   }
   for (const n of r.affected) {
     if (!dev[n]) continue;
@@ -121,4 +124,50 @@ export function events(d, n = 6) {
     else text = `${e.verb} ${e.target}`;
     return { ts: e.ts, text, level: e.status === "denied" || e.verb === "unsigned" ? "alarm" : e.verb === "relief" ? "good" : "" };
   });
+}
+
+// The normal range of a signal, learned in this browser from the samples taken while no incident was
+// open (the 5th to the 95th percentile, padded a little). Null until there are 10 such samples.
+export function learnedBand(rows, key) {
+  const xs = rows.filter((r) => r.calm && r[key] != null).map((r) => r[key]).sort((a, b) => a - b);
+  if (xs.length < 10) return null;
+  const q = (f) => xs[Math.min(xs.length - 1, Math.max(0, Math.round(f * (xs.length - 1))))];
+  const lo = q(0.05), hi = q(0.95);
+  const pad = Math.max((hi - lo) * 0.25, Math.abs((hi + lo) / 2) * 0.01, 0.2);
+  return { lo: lo - pad, hi: hi + pad };
+}
+
+// The causal engine's view of every machine that moved, ranked: the root cause first, then other
+// candidate causes by confidence, then the machines the engine explains as effects of a cause.
+const EV_WEIGHT = { write: 1, rail: 1, loop: 1, net: 1, temporal: 1, common_mode: 1, stat: 0.5, forecast: 0.5, ebpf: 1 };
+export function ranking(d, r) {
+  const g = d.graph || {};
+  const plantSet = d.derived?.plantSet || new Set();
+  const edges = (g.edges || []).filter((e) => plantSet.has(e.src) && plantSet.has(e.dst));
+  const media = d.derived?.mediaNames || new Set();
+  const rows = new Map();
+  const row = (name) => {
+    if (!rows.has(name)) rows.set(name, { name, role: "effect", confidence: null, strength: null, share: null, onset_s: null, evidence: new Set(), effects: new Set(), causes: new Set() });
+    return rows.get(name);
+  };
+  for (const c of g.root || []) { const x = row(c.pod); x.share = c.score; x.onset_s = c.onset_s; }
+  for (const e of edges) {
+    const s = row(e.src);
+    s.confidence = Math.max(s.confidence ?? 0, e.confidence ?? 0);
+    s.strength = Math.max(s.strength ?? 0, Math.abs(e.r ?? 0));
+    (e.evidence || []).forEach((x) => s.evidence.add(x));
+    if (!media.has(e.dst)) s.effects.add(e.dst);
+    if (!media.has(e.dst)) row(e.dst).causes.add(e.src);
+  }
+  for (const n of r.affected) if (!media.has(n) && d.plant?.devices?.[n]) row(n).causes.add(r.root);
+  for (const f of g.findings || []) if (plantSet.has(f.pod)) { const x = row(f.pod); if (x.onset_s == null) x.onset_s = f.onset_s; }
+  const out = [...rows.values()].filter((x) => !media.has(x.name));
+  for (const x of out) {
+    if (x.name === r.root) x.role = "root";
+    else if (x.confidence != null && x.causes.size === 0) x.role = "candidate";
+    else x.role = "effect";
+    x.evidenceScore = [...x.evidence].reduce((a, k) => a + (EV_WEIGHT[k] ?? 0.5), 0);
+  }
+  const rank = { root: 0, candidate: 1, effect: 2 };
+  return out.sort((a, b) => rank[a.role] - rank[b.role] || (b.confidence ?? -1) - (a.confidence ?? -1) || a.name.localeCompare(b.name));
 }

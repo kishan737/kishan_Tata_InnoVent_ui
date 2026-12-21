@@ -4,27 +4,29 @@ The VISR dashboard is a Next.js **static export** (no Node server at runtime) se
 nginx also proxies `/api/` to the in-cluster API gateway (`api.aiops.svc:8088`), so the browser uses
 one origin (no CORS, no second exposed port). The page fetches live data from `/api/*`.
 
-## The redesigned console (two screens)
+## The redesigned console (three pages)
 
-The console now opens on two screens built for a live demo. The look follows ISA-101: a gray ground,
-gray for everything normal, red (square) for an alarm, amber (triangle) for a warning, and blue for
-a command. One typeface, Barlow (SIL Open Font License, self-hosted in `app/fonts`). A Light and a
-Dark theme sit in the top bar.
+`DESIGN.md` is the design brief. The look is an electrical drawing sheet in the ISA-101 manner: gray
+for everything normal, red (square) for an alarm, amber (triangle) for a warning, blue for a command,
+and the high-performance HMI light blue for normal ranges. Barlow and Barlow Condensed (SIL Open Font
+License, self-hosted in `app/fonts`). A Light and a Dark view sit in the title block.
 
-| Path | Screen |
+| Path | Page |
 |---|---|
-| `/` | **Operations**: the SCADA overview (power rails, coolant loop, PLC network), the verdict with its action, the alarms, the event log, and four live trends |
-| `/analysis` | **Analysis**: how VISR got there, step by step: 1 Sense, 2 Detect, 3 Causal engine (its raw output, with a "raw JSON" button), 4 AI verdict (the local model's words and an Ask box), 5 Act through the PLC, 6 Verify (the measured recovery) |
-| `/classic` | The previous console (3D floor, tabs), kept as a fallback |
+| `/` | **Plant**: the single-line diagram of the feeder, rails, machines, coolant loop and PLCs, drawn as a drawing sheet with zone references; the faceplate of the root cause (or the machine you click); the event log; four live trends |
+| `/model` | **3D model**: the 3D hall (the classic floor, in a steel-gray look), how the fault spreads, and the faceplate |
+| `/engine` | **Causal engine**: every machine that moved, ranked by confidence, link strength, evidence and timing; the checks behind the leading cause; the raw engine output; the AI verdict with an Ask box; the action; the measured recovery; the incident timeline |
+| `/classic` | The previous console, kept as a fallback |
 
-- The trends are drawn by the console itself from the 5 s plant poll, not by Grafana frames. They
-  start empty when the page opens and keep 15 minutes. **Open the console a few minutes before a
-  demo** so the graphs have history. Grafana still runs and the classic console still embeds it.
-- The new screens are in `app/(ops)/` (the pages) and `app/ops/` (the parts and `ops.css`). They read
+- The alarm banner under the title block is on every page and names the zone on the drawing.
+- The trends are drawn by the console from the 5 s plant poll, not by Grafana frames. They keep 15
+  minutes. The normal ranges are learned in the browser from the readings taken while no incident
+  was open. **Open the console a few minutes before a demo**, with the plant steady, so the graphs
+  and the normal ranges have history.
+- The pages are in `app/(ops)/` and their parts in `app/ops/` (`ops.css` holds the tokens). They read
   the same data hook as the classic console (`app/lib/useConsoleData.js`).
-- In `next dev` the screens show the design-review mock (`?mock=steady`, `?mock=incident`, ...). The
-  dev build also seeds 12 minutes of made-up trend history so the graphs can be reviewed. The
-  production build never seeds.
+- In `next dev` the pages show the design-review mock (`?mock=steady`, `?mock=incident`, ...), and the
+  dev build seeds 12 minutes of made-up trend history. The production build never seeds.
 
 ## The classic operator console (LOG-062, now at /classic)
 
