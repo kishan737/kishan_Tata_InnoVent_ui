@@ -25,7 +25,7 @@ import { usePref } from "./Fold";
 const LAY_KEY = "visr.layout";
 const TXT_KEY = "visr.text";
 const LAY_VAR = { colL: "--col-l", colR: "--col-r", logH: "--log-h", tabsH: "--tabs-h", actionsH: "--actions-h" };
-export default function Console({ d }) {
+export default function Console({ d, look }) {
   const [mock, setMock] = useState("incident");
   const [plane, setPlane] = useState("floor");   // map: plant floor | edge stack
   const [view, setViewReq] = useState({ mode: "3d", n: 0 });   // floor camera preset request
@@ -102,7 +102,7 @@ export default function Console({ d }) {
         <Split dir="v" size="colL" of="parent" min={240} max={Math.max(260, vw - (lay.colR || 400) - 480)} {...sp} />
       </div>
       <div className="col col-c">
-        <MapPanel d={d} plane={plane} setPlane={setPlane} view={view} setView={setView} sel={sel} onPick={onPick} focus={focus} setFocus={setFocus} />
+        <MapPanel d={d} look={look} plane={plane} setPlane={setPlane} view={view} setView={setView} sel={sel} onPick={onPick} focus={focus} setFocus={setFocus} />
         <Split dir="h" size="tabsH" of="next" sign={-1} min={140} max={900} {...sp} />
         <Tabs d={d} tab={tab} setTab={setTab} sel={sel} picked={picked} auto={auto} clearPick={() => setPicked(null)} focusPlc={focusPlc} />
       </div>

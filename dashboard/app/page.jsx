@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <>
       {booting && <Boot getJSON={getJSON} onDone={() => setBooting(false)} />}
-      <Console d={d} />
+      <Console d={d} look="light" />
     </>
   );
 }

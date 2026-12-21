@@ -546,3 +546,4 @@ button { font-family: inherit; color: inherit; }
 .vd-aff { margin-top: 6px; font-size: calc(12px * var(--fz)); color: var(--text-weak); }
 .vd-aff .c-vic { color: var(--amber); }
 .vd-grid .echips { display: flex; gap: 6px; flex-wrap: wrap; }
+.eng-t td:nth-child(3) { white-space: nowrap; }

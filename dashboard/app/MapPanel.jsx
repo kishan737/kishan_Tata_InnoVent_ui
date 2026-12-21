@@ -14,7 +14,7 @@ const Graph = dynamic(() => import("./Graph"), { ssr: false });
 // The floor uses a normal orbit camera: drag rotates, right-drag pans, the wheel zooms, and a
 // click selects an asset (or opens a PLC in the Fleet tab). 3D and PLAN are camera presets.
 // `focus` gives the map the whole screen (Esc leaves it).
-export default function MapPanel({ d, plane, setPlane, view, setView, sel, onPick, focus, setFocus }) {
+export default function MapPanel({ d, look, plane, setPlane, view, setView, sel, onPick, focus, setFocus }) {
   const floor = plane === "floor";
   return (
     <Panel id="map" title="Map" flush
@@ -40,7 +40,7 @@ export default function MapPanel({ d, plane, setPlane, view, setView, sel, onPic
         {plane === "scada"
           ? <div className="scada-well"><Scada plant={d.plant} statusOf={d.derived.statusOf} root={d.derived.root?.pod} sel={sel} onPick={onPick} /></div>
           : floor
-          ? <Floor plant={d.plant} graph={d.graph} selected={sel} onPick={onPick} view={view} />
+          ? <Floor plant={d.plant} graph={d.graph} selected={sel} onPick={onPick} view={view} look={look} />
           : <div className="graph3d"><Graph graph={d.derived.edgeGraph} topo={d.topo} /></div>}
         <div className="map-legend" aria-hidden="true">
           <span><Glyph st="hot" size={8} />root</span>

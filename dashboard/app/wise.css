@@ -1,0 +1,187 @@
+/* VISR light theme: a classic Windows engineering tool (the look of Wise SCADA and its peers) with
+   current standards. Loaded after globals.css in place of scifi.css. The layout is unchanged.
+   - window gray chrome (#f0f0f0), white work areas, thin gray rules, a dark title bar
+   - Segoe UI, the Windows interface face, in sentence case; Noto Sans where Segoe is not installed
+   - Windows selection blue for commands and selection; green, amber and red only for state
+   - grid lines on tables, pane title strips, tabs that look like tabs */
+
+:root {
+  --void: #ffffff;
+  --bg: #f0f0f0;
+  --panel: #ffffff;
+  --panel-2: #f5f5f5;
+  --line: #dadada;
+  --line-2: #b4b4b4;
+  --text: #1e1e1e;
+  --text-weak: #454545;
+  --text-faint: #6e6e6e;
+  --normal: #8a8a8a;
+  --teal: #107c10;
+  --teal-dim: rgba(16, 124, 16, 0.12);
+  --blue: #0078d7;
+  --blue-edge: #005a9e;
+  --blue-ink: #005a9e;
+  --amber: #c27400;
+  --amber-dim: rgba(255, 185, 0, 0.18);
+  --red: #c4262e;
+  --red-dim: rgba(209, 52, 56, 0.1);
+  --sel: #cce8ff;
+  --sel-edge: #99d1ff;
+  --chrome: #3d3d3d;
+  --display: "Segoe UI", var(--font-ui), Tahoma, sans-serif;
+  --mono: "Segoe UI", var(--font-ui), Tahoma, sans-serif;
+  --fs: 13.5px;
+  --gap: 6px;
+}
+
+html, body { background: var(--bg); }
+body { color: var(--text); font-family: "Segoe UI", var(--font-ui), Tahoma, sans-serif; }
+/* fixed-width digits only where numbers line up in columns (in some fonts it widens the hyphen too) */
+.console *, .console { font-variant-numeric: normal !important; }
+.as-row .v, .as-rhead .rv, .vd-meter b, .eng-t td.r, .eng-c b, .clock, .scada .sc-big, .scada .sc-val, .tg-table td, .ph .t, .ev-row .t { font-variant-numeric: tabular-nums !important; }
+button, input, select { font-family: inherit; }
+a { color: var(--blue-ink); }
+.pnl-b { --fz: calc(var(--txt, 1) * 1.04); }
+
+/* sentence case, plain spacing: the tracked uppercase labels were the sci-fi tell */
+.console *, .boot * { text-transform: none !important; letter-spacing: normal !important; text-shadow: none !important; }
+.console .lbl::first-letter, .console .seg button::first-letter, .console .as-cols span::first-letter,
+.console .vd-state span::first-letter, .console .actpill::first-letter, .console .map-legend span::first-letter,
+.console .lamp .k::first-letter, .console .eng-t th::first-letter, .console .tg-table th::first-letter,
+.console .tab::first-letter, .console .sel-kind::first-letter, .console .as-rhead .rn::first-letter,
+.console .echip::first-letter { text-transform: uppercase; }
+.lbl { font-size: calc(12px * var(--fz)); color: var(--text-faint); }
+
+/* ── title bar: the one dark band, as on a desktop application window ── */
+.console { padding: 0 var(--gap) var(--gap); grid-template-rows: 40px minmax(0, 1fr); }
+.console > .cmdbar { margin: 0 calc(-1 * var(--gap)); padding: 0 12px; background: var(--chrome); color: #fff; border-bottom: 1px solid #2a2a2a; }
+.brand-plate { background: none; border: 0; padding: 0; font-size: 17px; font-weight: 700; color: #fff; box-shadow: none; letter-spacing: 0.08em !important; }
+.cmdbar .lamp { background: #4a4a4a; border-color: #5c5c5c; color: #fff; border-radius: 2px; padding: 3px 8px; font-size: 12px; }
+.cmdbar .lamp .k { color: #d6d6d6; }
+.cmdbar .lamp .v { color: #fff; }
+.cmdbar .clock { color: #fff; font-weight: 600; font-size: 13px; }
+.cmdbar .seg { background: #4a4a4a; border-color: #5c5c5c; }
+.cmdbar .seg button { color: #d6d6d6; }
+.cmdbar .seg button.on { background: var(--blue); color: #fff; }
+.review { border-color: #6a6a6a !important; color: #d6d6d6; }
+
+/* ── panes: white work area, a gray title strip, a hairline frame ── */
+.pnl { background: var(--panel); border: 1px solid var(--line-2); border-radius: 0; box-shadow: none; }
+.pnl::before, .pnl::after, .pnl-t::before, .brk::before { display: none !important; }
+.pnl-h { height: 30px; background: linear-gradient(#f7f7f7, #ececec); border-bottom: 1px solid var(--line-2); padding: 0 6px 0 10px; }
+.pnl-t { padding-left: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.pnl-m { color: var(--text-faint); font-size: 12px; }
+.empty, .faint, .nil { color: var(--text-faint); }
+
+/* ── controls: Windows buttons and toggle groups ── */
+.btn { background: #e1e1e1; color: var(--text); border: 1px solid #adadad; border-radius: 2px; font-size: 13px; font-weight: 400; padding: 4px 12px; box-shadow: none; }
+.btn:hover:not(:disabled) { background: #e5f1fb; border-color: var(--blue); }
+.btn.sm { font-size: 12px; padding: 2px 9px; }
+.btn.cmd { background: var(--blue); border-color: var(--blue-edge); color: #fff; font-weight: 600; }
+.btn.cmd:hover:not(:disabled) { background: #106ebe; border-color: var(--blue-edge); }
+.btn.warn { background: #fff8e6; border-color: #e0b04a; color: #7a4f00; }
+.seg { background: #fff; border: 1px solid #adadad; border-radius: 2px; }
+.seg button { color: var(--text-weak); font-size: 12.5px; padding: 2px 10px; }
+.seg button + button { border-left: 1px solid #c8c8c8; }
+.seg button.on { background: var(--sel); color: var(--text); box-shadow: inset 0 0 0 1px var(--sel-edge); }
+.btn:focus-visible, .tab:focus-visible, .seg button:focus-visible, .as-row:focus-visible, .as-rhead:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+input { background: #fff; color: var(--text); border: 1px solid #adadad !important; border-radius: 2px !important; }
+input:focus { border-color: var(--blue) !important; outline: none; }
+
+/* ── tabs: real tabs, the selected one joins the white page ── */
+.tabbar { background: #ececec; border-bottom: 1px solid var(--line-2); height: 30px; padding: 0 4px; gap: 0; }
+.tab { margin: 4px 0 -1px; padding: 0 12px; border: 1px solid transparent; border-bottom: 0; border-radius: 0; font-family: inherit; font-size: 13px; font-weight: 400; color: var(--text-weak); }
+.tab:hover { background: #e5f1fb; }
+.tab.on { background: #fff; border-color: var(--line-2); color: var(--text); font-weight: 600; box-shadow: none; }
+.tab .bdg { background: #e4e4e4; color: var(--text-weak); border-radius: 2px; font-size: 11px; }
+.tab .bdg.warn { background: #fff1cc; color: #7a4f00; }
+
+/* ── assets: a grid with row lines, the rail as a group header ── */
+.as-rail { border: 1px solid var(--line-2); border-radius: 0; background: #fff; }
+.as-rhead { background: #f3f3f3; border-bottom: 1px solid var(--line); }
+.as-rhead .rn { font-family: inherit; font-weight: 600; font-size: 13px; }
+.as-rhead .rv { font-family: inherit; font-weight: 600; }
+.as-row { border-top: 1px solid #ececec; font-size: 13px; }
+.as-row:hover, .as-rhead:hover { background: #e5f1fb; }
+.as-row.sel, .as-rhead.sel { background: var(--sel); box-shadow: inset 0 0 0 1px var(--sel-edge); }
+.as-cols { color: var(--text-faint); font-size: 12px; font-family: inherit; }
+.as-row .v, .as-loopnote { font-family: inherit; }
+.band { background: #f3f3f3; border-color: #c8c8c8; box-shadow: none; }
+.meter { background: #ececec; border-color: #c8c8c8; border-radius: 0; }
+.meter i { background: #7a7a7a; }
+
+/* ── map well: the 3D model and the SCADA view on a pale floor ── */
+.map-well { background: #f3f3f3; }
+.map-well::after { display: none; }
+.map-legend { background: rgba(255, 255, 255, 0.95); border: 1px solid var(--line-2); border-radius: 0; color: var(--text-weak); opacity: 1; }
+
+/* ── verdict ── */
+.vd-state { background: #f3f3f3; border-bottom: 1px solid var(--line); }
+.vd.root .vd-state { background: #fde7e9; color: var(--red); box-shadow: none; border-bottom-color: #f1b7bb; }
+.vd.forecast .vd-state { background: #fff4ce; color: #7a4f00; box-shadow: none; }
+.vd.recovering .vd-state { background: #dff6dd; color: #0b5a0b; box-shadow: none; }
+.vd-who { font-family: inherit; font-weight: 700; color: var(--text); text-shadow: none; }
+.vd.root .vd-who { color: var(--red); }
+.vd-chain { font-family: inherit; }
+.echip { background: #f3f3f3; border: 1px solid #c8c8c8; border-radius: 2px; color: var(--text); font-family: inherit; }
+.c-vic, .vd-aff .c-vic { color: #9a5b00; }
+.vd-ph .ph { font-family: inherit; }
+
+/* ── actions, event log, tables ── */
+.rec { border: 1px solid var(--line-2); border-radius: 0; background: #fff; }
+.rec.exec { border-color: var(--blue); background: #f5faff; }
+.actpill { font-family: inherit; border-radius: 2px; }
+.actpill.act { color: var(--blue-edge); border-color: var(--blue); }
+.rec .ct, .ev-row { font-family: inherit; }
+.eng-t, .tg-table { border: 1px solid var(--line-2); }
+.eng-t th, .tg-table th { background: #f3f3f3; color: var(--text-weak); font-family: inherit; font-size: 12.5px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line-2); padding: 4px 8px; }
+.eng-t td, .tg-table td { border-right: 1px solid #ececec; border-bottom: 1px solid #ececec; padding: 5px 8px; font-family: inherit; }
+.eng-t tr:hover td { background: #e5f1fb; }
+.eng-raw { font-family: Consolas, "Cascadia Mono", monospace; color: var(--text); background: #fafafa; border: 1px solid var(--line); padding: 8px; }
+
+/* ── SCADA view, light ── */
+.scada .sc-sec { fill: var(--text-faint); font-family: inherit; }
+.scada .sc-box { fill: #fff; stroke: var(--line-2); }
+.scada .sc-box.strained { stroke: var(--amber); stroke-width: 2; }
+.scada .sc-lbl { fill: var(--text-weak); font-family: inherit; font-weight: 600; }
+.scada .sc-big { fill: var(--text); font-family: inherit; }
+.scada .sc-u, .scada .sc-val, .scada .sc-note, .scada .sc-name { font-family: inherit; }
+.scada .sc-u, .scada .sc-note { fill: var(--text-faint); }
+.scada .sc-val { fill: var(--text-weak); }
+.scada .sc-name { fill: var(--text); font-weight: 600; }
+.scada .sc-line { stroke: #6e6e6e; }
+.scada .sc-line.strained { stroke: var(--amber); }
+.scada .sc-line.pipe { stroke: #3c8dbc; }
+.scada .sc-line.net { stroke: #9a9a9a; }
+.scada .sc-mk.ok { fill: #fff; stroke: var(--teal); }
+.scada .sc-mk.trip { fill: #fff; }
+.scada .sc-plc { fill: #fff; stroke: #6e6e6e; }
+.scada .sc-st:hover .sc-hit { fill: #e5f1fb; }
+.scada .sc-st.sel .sc-hit { fill: var(--sel); stroke: var(--sel-edge); }
+
+/* ── splitters and scrollbars ── */
+.split:hover::after, .split:active::after { background: var(--blue); box-shadow: none; }
+* { scrollbar-color: #c2c2c2 transparent; }
+::-webkit-scrollbar-thumb { background: #c2c2c2; border-radius: 0; }
+
+/* ── start-up check ── */
+.boot { background: var(--bg); }
+.boot-panel { background: #fff; border: 1px solid var(--line-2); border-radius: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+.boot-panel::before, .boot-panel::after { display: none; }
+.boot-brand b { background: var(--chrome); border: 0; color: #fff; box-shadow: none; padding: 4px 12px; border-radius: 0; }
+.boot-row, .boot-foot { font-family: inherit; }
+
+/* folds, the lamp pill and focus mode (kept from the dark theme layer) */
+.as-details, .fold-h { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--text-weak); font-size: calc(12px * var(--fz)); cursor: pointer; }
+.as-details:hover, .fold-h:hover { color: var(--text); border-color: var(--line); background: #e5f1fb; }
+.as-details { margin: 2px 0 2px 21px; }
+.fold { display: flex; flex-direction: column; gap: 4px; }
+.fold-h { width: 100%; justify-content: space-between; padding-left: 0; }
+.fold-c { color: var(--text-faint); font-size: 12px; }
+.fold-b { display: flex; flex-direction: column; gap: 6px; }
+.lamp-pill { cursor: pointer; }
+.assets { gap: 8px; }
+.as-row { min-height: 27px; }
+.console.focus { grid-template-columns: minmax(0, 1fr); }
+.console.focus > .col-l, .console.focus > .col-r { display: none; }
+.console.focus > .col-c > .tabs, .console.focus > .col-c > .split { display: none; }

@@ -49,12 +49,28 @@ const kindOf = (n) => (/^press/.test(n) ? "press" : /^furnace/.test(n) ? "furnac
   : /scanner|^qa/.test(n) ? "scanner" : /wrapper|labeler/.test(n) ? "packager" : "generic");
 
 const hex = (s) => parseInt(s.slice(1), 16);
-const C = {
-  bg: 0x04060b, slab: 0x070a11, wall: 0x0b101b, window: 0x1a2a4a,
-  body: 0x2b3342, bodyTripped: 0x171b24, wire: 0x2c3444, pipe: 0x0a3e3a,
-  holo: hex(HOLO.line), holoBright: hex(HOLO.bright), grid: hex(HOLO.grid), flow: hex(HOLO.flow), coolant: hex(HOLO.coolant),
-  red: hex(HEX.red), amber: hex(HEX.amber), teal: hex(HEX.teal), sel: hex(HOLO.bright), text: HEX.text,
+// Two looks: "holo" (the dark digital-twin theme) and "light" (the light engineering-tool theme:
+// a gray scale model on a pale floor, colour only for state). The scene reads C when it builds, so
+// Floor copies the chosen look into C first.
+const LOOKS = {
+  holo: {
+    bg: 0x04060b, slab: 0x070a11, wall: 0x0b101b, window: 0x1a2a4a,
+    body: 0x2b3342, bodyTripped: 0x171b24, wire: 0x2c3444, pipe: 0x0a3e3a,
+    holo: hex(HOLO.line), holoBright: hex(HOLO.bright), grid: hex(HOLO.grid), flow: hex(HOLO.flow), coolant: hex(HOLO.coolant),
+    red: hex(HEX.red), amber: hex(HEX.amber), teal: hex(HEX.teal), sel: hex(HOLO.bright), text: HEX.text,
+    plateBg: "rgba(5, 10, 22, 0.78)", plateEdge: HOLO.plateEdge, plateFont: "Consolas, 'Cascadia Code', monospace",
+    ambient: [0x9fb4ff, 0.55], hemi: [0x5f8cff, 0x05070c, 0.45], sun: [0xd9e6ff, 0.75],
+  },
+  light: {
+    bg: 0xf3f3f3, slab: 0xe2e2e2, wall: 0xd6d6d6, window: 0xc7d7e6,
+    body: 0x9ea4aa, bodyTripped: 0x5f656b, wire: 0x80868c, pipe: 0x6c97b3,
+    holo: 0x6e747a, holoBright: 0x0078d7, grid: 0xd0d0d0, flow: 0x0078d7, coolant: 0x3c8dbc,
+    red: 0xd13438, amber: 0xd48a00, teal: 0x107c10, sel: 0x0078d7, text: "#1e1e1e",
+    plateBg: "rgba(255, 255, 255, 0.95)", plateEdge: "#a0a0a0", plateFont: "'Segoe UI', 'Noto Sans', sans-serif",
+    ambient: [0xffffff, 0.7], hemi: [0xffffff, 0x9aa0a6, 0.55], sun: [0xffffff, 0.85],
+  },
 };
+const C = { ...LOOKS.holo };
 const GAP = 50, PSU_W = 34, BUS_Y = 122, ROW_Z = 62, PIPE_Y = 3;
 
 const edgeColor = (w) => new THREE.Color(`rgb(${edgeRGB(w).join(",")})`);
@@ -167,7 +183,8 @@ function silhouette(kind, p) {
   return parts;
 }
 
-export default function Floor({ plant, graph, selected, onPick, view = { mode: "3d", n: 0 } }) {
+export default function Floor({ plant, graph, selected, onPick, view = { mode: "3d", n: 0 }, look = "holo" }) {
+  Object.assign(C, LOOKS[look] || LOOKS.holo);
   const wrapRef = useRef();
   const stateRef = useRef({});
   const kickRef = useRef(null);
@@ -182,9 +199,9 @@ export default function Floor({ plant, graph, selected, onPick, view = { mode: "
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(C.bg);
-    scene.add(new THREE.AmbientLight(0x9fb4ff, 0.55));
-    scene.add(new THREE.HemisphereLight(0x5f8cff, 0x05070c, 0.45));
-    const sun = new THREE.DirectionalLight(0xd9e6ff, 0.75);
+    scene.add(new THREE.AmbientLight(...C.ambient));
+    scene.add(new THREE.HemisphereLight(...C.hemi));
+    const sun = new THREE.DirectionalLight(...C.sun);
     sun.position.set(-220, 420, 300);
     scene.add(sun);
     // A perspective camera: a near machine shows larger than a far one, as in a photograph. An
@@ -383,8 +400,8 @@ export default function Floor({ plant, graph, selected, onPick, view = { mode: "
     };
     const plate = (size, x, y, z, align = "center") => {
       const s = new SpriteText("", size, C.text);
-      s.fontFace = "Consolas, 'Cascadia Code', monospace"; s.textAlign = align;
-      s.backgroundColor = "rgba(5, 10, 22, 0.78)"; s.borderColor = HOLO.plateEdge; s.borderWidth = 0.05; s.borderRadius = 0.25; s.padding = 0.35;
+      s.fontFace = C.plateFont; s.textAlign = align;
+      s.backgroundColor = C.plateBg; s.borderColor = C.plateEdge; s.borderWidth = 0.05; s.borderRadius = 0.25; s.padding = 0.35;
       s.position.set(x, y, z);
       s.material.depthTest = false; s.renderOrder = 10;   // drawn last and on top: a pole or a lamp never hides a value
       s.visible = false;                 // applyPlates() shows it on click, on hover, or for a warning or an alarm
@@ -586,7 +603,7 @@ export default function Floor({ plant, graph, selected, onPick, view = { mode: "
     };
 
     const fmt = (v, d = 1) => (v == null ? "—" : Number(v).toFixed(d));
-    const inkOf = (st) => (st === "hot" || st === "trip" ? HEX.red : st === "strained" ? HEX.amber : null);
+    const inkOf = (st) => (st === "hot" || st === "trip" ? `#${C.red.toString(16).padStart(6, "0")}` : st === "strained" ? `#${C.amber.toString(16).padStart(6, "0")}` : null);
 
     const applyLive = () => {
       const { plant: pl, graph: g } = stateRef.current;
@@ -604,7 +621,7 @@ export default function Floor({ plant, graph, selected, onPick, view = { mode: "
         R.lamps[n].material = st === "trip" ? LAMP.hot : LAMP[st];
         const line2 = [d.amps != null ? `${fmt(d.amps)} A` : null, d.cooled && d.temp != null ? `${Math.round(d.temp)} °C` : null,
           d.throughput != null ? `${Math.round(d.throughput)} %` : null].filter(Boolean).join("  ");
-        setPlate(R.sprites[n], n, `${n}${d.tripped ? "  ⌀ OPEN" : ""}\n${line2}`, inkOf(st) || C.text, inkOf(st) || HOLO.plateEdge);
+        setPlate(R.sprites[n], n, `${n}${d.tripped ? "  ⌀ OPEN" : ""}\n${line2}`, inkOf(st) || C.text, inkOf(st) || C.plateEdge);
       }
       for (const r of Object.keys(R.busBars)) {
         const st = r === root ? "hot" : victims.has(r) ? "strained" : "ok";
@@ -612,7 +629,7 @@ export default function Floor({ plant, graph, selected, onPick, view = { mode: "
         R.busBars[r].material = BUS[st];
         const rl = pl?.rails?.[r];
         setPlate(R.sprites[`rail:${r}`], `rail:${r}`, `rail ${r}\n${rl?.volts != null ? fmt(rl.volts) : "—"} V   ${rl?.amps != null ? fmt(rl.amps, 0) : "—"} A`,
-          null, inkOf(st) || HOLO.plateEdge);
+          null, inkOf(st) || C.plateEdge);
       }
       for (const [cn, cab] of Object.entries(R.cabinets || {})) {
         const c = pl?.cells?.[cn] || {};
