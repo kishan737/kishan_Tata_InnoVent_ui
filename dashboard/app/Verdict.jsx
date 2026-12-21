@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Glyph from "./Glyph";
-import Fold from "./Fold";
 import { getJSON } from "./lib/api";
 import { RES_WORD, mib, istTime, istTs, num } from "./lib/format";
 
@@ -33,6 +32,14 @@ function integrityText(f) {
   }
   return f.kind;
 }
+
+// The engine's evidence words, short for the chips and long for the tooltip.
+const EV_SHORT = { write: "moved first", rail: "same power rail", loop: "same coolant loop", net: "same network",
+  temporal: "order in time", stat: "move together", common_mode: "whole medium moved", forecast: "fitted curve", ebpf: "kernel trace" };
+const EV_LONG = { write: "its own load changed before anything around it", rail: "it shares a power rail with the affected machines",
+  loop: "it shares the coolant loop with the affected machines", net: "it shares a field network segment with the affected machines",
+  temporal: "it changed before every affected machine, never after", stat: "the readings rise and fall together",
+  common_mode: "every member of the shared medium moved at once", forecast: "a curve fitted to the temperature", ebpf: "a kernel trace of the traffic" };
 
 const PHASE_ST = { open: "strained", origin: "hot", driver: "hot", trip: "trip", card: "strained", integrity: "alarm",
   blind: "idle", restart: "ok", action: "ok", relief: "ok", recovering: "ok", close: "ok" };
@@ -127,81 +134,100 @@ export default function Verdict({ d }) {
 
       {state === "error" && <p className="vd-narr">{graph.meta.error || "engine error"} · last verdict not current</p>}
 
+      {/* One column that reads in order: what broke, its readings, where it spread, how sure the
+          engine is and why, the AI's explanation, what comes next, and the timeline. Every row has the
+          same label column, so the eye finds each answer in the same place. */}
       {(state === "root" || state === "recovering") && whoName && (
-        <>
-          <div className="vd-who">{whoName}</div>
-          {origin && origin.asset !== whoName && (
-            <div className="vd-origin">started by <b>{origin.asset}</b> · {istTs(origin.ts)}</div>
-          )}
-          {reason && <div className="vd-reason">{reason}</div>}
-          {typeof conf === "number" && (
-            <div className="vd-kv mid" title={confEdge
-              ? "link strength: how steadily the engine has seen this cause-and-effect link, pass after pass. Not a probability."
-              : "root share: this machine's part of the candidate scores. 1.00 means no other candidate is left. Not a probability."}>
-              <span className="lbl">{confEdge ? "strength" : "share"}</span><Meter v={conf} /><b>{conf.toFixed(2)}</b></div>
-          )}
-          {rootMatches && rootEdge?.evidence?.length ? (
-            <Fold label="evidence" n={rootEdge.evidence.length} open={!!inc}>
-              <div className="echips">{rootEdge.evidence.map((e) => <span key={e} className="echip">{e}</span>)}</div>
-            </Fold>
-          ) : null}
-          <div className="vd-kv"><span className="lbl">chain</span>
-            <div className="vd-chain">
-              {inc && inc.chain?.length > 1
-                ? inc.chain.map((n, i) => (
-                    <span key={n} className="c-hop">{i > 0 && <i>→</i>}<b className={i === 0 ? "c-root" : "c-relay"}>{n}</b></span>))
-                : <b className="c-root">{whoName}</b>}
-              {rootMatches && !(inc && inc.chain?.length > 1) && chain.map((h, i) => (
-                <span key={i} className="c-hop">
-                  <i>→</i><span className="c-med">{h.medium || RES_WORD[rootEdge?.signal] || resWord}</span>
-                  {h.node && <><i>→</i><b className="c-relay">{h.node}</b></>}
-                </span>))}
-              <i>→</i>
-              {vicList.length
-                ? vicList.map((b) => (
-                    <span key={b.pod} className="c-vic">{b.pod}{b.eta_s ? <small> ~{Math.round(b.eta_s)} s</small> : null}</span>))
-                : <span className="faint">—</span>}
-              {inc?.tripped?.length ? <span className="c-trip">tripped: {inc.tripped.join(", ")}</span> : null}
-            </div>
-          </div>
-        </>
+        <div className="vd-who">{whoName}</div>
       )}
-
-      {incip.length > 0 && (
-        <div className="vd-fc">
-          {incip.slice(0, 4).map((f) => {
-            const coolant = f.class === "trip" || f.signal === "coolant_temp";
-            const frac = f.limit ? (f.value ?? 0) / f.limit : null;
-            return (
-              <div key={`${f.pod}-${f.signal}`} className="fc-row">
-                <Glyph st="strained" />
-                <span className="nm">{f.pod}</span>
-                <span className="eta">{coolant ? "trip" : "OOM"} in ~{Math.round(f.eta_s ?? 0)} s{f.rate_c_min ? ` · +${f.rate_c_min} °C/min` : ""}</span>
-                {frac != null && <Meter v={frac} st="strained" />}
-                <span className="val">{coolant
-                  ? `${(f.value ?? 0).toFixed(1)}${f.t_inf ? ` → ${f.t_inf.toFixed(0)}` : ""} / ${Math.round(f.limit)} °C`
-                  : `${mib(f.value)} / ${mib(f.limit)}`}</span>
+      <dl className="vd-grid">
+        {(state === "root" || state === "recovering") && whoName && (
+          <>
+            {reason && <><dt className="lbl">readings</dt><dd className="vd-reason">{reason}</dd></>}
+            {origin && origin.asset !== whoName && (
+              <><dt className="lbl">started by</dt><dd><b>{origin.asset}</b> at {istTs(origin.ts)}</dd></>
+            )}
+            <dt className="lbl">spread</dt>
+            <dd>
+              <div className="vd-chain">
+                {inc && inc.chain?.length > 1
+                  ? inc.chain.map((n, i) => (
+                      <span key={n} className="c-hop">{i > 0 && <i>→</i>}<b className={i === 0 ? "c-root" : "c-relay"}>{n}</b></span>))
+                  : <b className="c-root">{whoName}</b>}
+                {rootMatches && !(inc && inc.chain?.length > 1) && chain.map((h, i) => (
+                  <span key={i} className="c-hop">
+                    <i>→</i><span className="c-med">{h.medium || RES_WORD[rootEdge?.signal] || resWord}</span>
+                    {h.node && <><i>→</i><b className="c-relay">{h.node}</b></>}
+                  </span>))}
               </div>
-            );
-          })}
-        </div>
-      )}
+              <div className="vd-aff">
+                {vicList.length
+                  ? <>affects {vicList.map((b, i) => (
+                      <span key={b.pod}>{i > 0 && ", "}<span className="c-vic">{b.pod}</span>{b.eta_s ? <small> in ~{Math.round(b.eta_s)} s</small> : null}</span>))}</>
+                  : <span className="faint">no other machine affected</span>}
+                {inc?.tripped?.length ? <span className="c-trip"> · tripped: {inc.tripped.join(", ")}</span> : null}
+              </div>
+            </dd>
+            {typeof conf === "number" && (
+              <>
+                <dt className="lbl" title={confEdge
+                  ? "link strength: how steadily the engine has seen this cause-and-effect link, pass after pass. Not a probability."
+                  : "root share: this machine's part of the candidate scores. 1.00 means no other candidate is left. Not a probability."}>{confEdge ? "strength" : "share"}</dt>
+                <dd className="vd-meter"><Meter v={conf} /><b>{conf.toFixed(2)}</b></dd>
+              </>
+            )}
+            {rootMatches && rootEdge?.evidence?.length ? (
+              <><dt className="lbl">evidence</dt>
+                <dd className="echips">{rootEdge.evidence.map((e) => <span key={e} className="echip" title={EV_LONG[e] || e}>{EV_SHORT[e] || e}</span>)}</dd></>
+            ) : null}
+          </>
+        )}
 
-      {state !== "error" && <p className="vd-narr">{narr?.text || (state === "wait" ? "…" : "")}</p>}
+        {state !== "error" && (narr?.text || state === "wait") && (
+          <>
+            <dt className="lbl">{inc ? "AI explanation" : "status"}</dt>
+            <dd className="vd-narr">{narr?.text || "…"}</dd>
+          </>
+        )}
 
-      {phases.length > 0 && (
-        <Fold label="phases" n={inc?.phases?.length} open={!!inc && inc.status !== "recovering"}>
-        <div className="vd-ph" aria-label="incident phases">
-          {phases.map((p) => (
-            <div key={p.n} className={`ph ${p.kind}`}>
-              <Glyph st={PHASE_ST[p.kind] || "idle"} size={8} />
-              <span className="t">{istTs(p.ts)}</span>
-              <span className="tx">{p.text}</span>
-            </div>
-          ))}
-        </div>
-        </Fold>
-      )}
+        {incip.length > 0 && (
+          <>
+            <dt className="lbl">forecast</dt>
+            <dd className="vd-fc">
+              {incip.slice(0, 4).map((f) => {
+                const coolant = f.class === "trip" || f.signal === "coolant_temp";
+                const frac = f.limit ? (f.value ?? 0) / f.limit : null;
+                return (
+                  <div key={`${f.pod}-${f.signal}`} className="fc-row">
+                    <Glyph st="strained" />
+                    <span className="nm">{f.pod}</span>
+                    <span className="eta">{coolant ? "trip" : "OOM"} in ~{Math.round(f.eta_s ?? 0)} s{f.rate_c_min ? ` · +${f.rate_c_min} °C/min` : ""}</span>
+                    {frac != null && <Meter v={frac} st="strained" />}
+                    <span className="val">{coolant
+                      ? `${(f.value ?? 0).toFixed(1)}${f.t_inf ? ` → ${f.t_inf.toFixed(0)}` : ""} / ${Math.round(f.limit)} °C`
+                      : `${mib(f.value)} / ${mib(f.limit)}`}</span>
+                  </div>
+                );
+              })}
+            </dd>
+          </>
+        )}
+
+        {phases.length > 0 && (
+          <>
+            <dt className="lbl">timeline</dt>
+            <dd className="vd-ph" aria-label="incident phases">
+              {phases.map((p) => (
+                <div key={p.n} className={`ph ${p.kind}`}>
+                  <Glyph st={PHASE_ST[p.kind] || "idle"} size={8} />
+                  <span className="t">{istTs(p.ts)}</span>
+                  <span className="tx">{p.text}</span>
+                </div>
+              ))}
+            </dd>
+          </>
+        )}
+      </dl>
 
       {inc && <Ask />}
     </div>
