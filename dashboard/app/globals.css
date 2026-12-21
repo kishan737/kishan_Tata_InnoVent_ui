@@ -482,3 +482,53 @@ button { font-family: inherit; color: inherit; }
   .cmdbar { flex-wrap: wrap; padding: 6px 0; }
   .lamps { flex-wrap: wrap; }
 }
+
+/* ── SCADA view of the map (Scada.jsx): the plant as lines and stations, in the console's colours ── */
+.scada-well { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px 14px 30px; }
+.scada { width: 100%; height: 100%; }
+.scada .sc-sec { font-family: var(--mono); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; fill: var(--text-faint); }
+.scada .sc-box { fill: rgba(16, 23, 39, 0.9); stroke: rgba(110, 160, 255, 0.3); stroke-width: 1; }
+.scada .sc-box.strained { stroke: var(--amber); }
+.scada .sc-lbl { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; fill: var(--text-weak); }
+.scada .sc-big { font-family: var(--display); font-size: 22px; font-weight: 600; fill: var(--text); }
+.scada .sc-u { font-family: var(--mono); font-size: 12px; font-weight: 400; fill: var(--text-faint); }
+.scada .sc-val { font-family: var(--mono); font-size: 14px; fill: var(--text-weak); }
+.scada .sc-note { font-family: var(--mono); font-size: 12px; fill: var(--text-faint); }
+.scada .sc-name { font-family: var(--mono); font-size: 15px; fill: var(--text); }
+.scada .sc-name.sm { font-size: 13px; fill: var(--text-weak); }
+.scada .sc-line { stroke: rgba(110, 160, 255, 0.42); stroke-width: 4; stroke-linecap: round; }
+.scada .sc-line.strained { stroke: var(--amber); }
+.scada .sc-line.pipe { stroke: rgba(95, 216, 255, 0.45); stroke-width: 3; stroke-dasharray: 10 6; }
+.scada .sc-line.net { stroke: rgba(150, 165, 210, 0.35); stroke-width: 1.5; }
+.scada .sc-mk.ok { fill: var(--bg); stroke: var(--teal); stroke-width: 2.5; }
+.scada .sc-mk.strained { fill: var(--amber); }
+.scada .sc-mk.hot { fill: var(--red); }
+.scada .sc-mk.trip { fill: var(--bg); stroke: var(--red); stroke-width: 2.5; }
+.scada .sc-plc { fill: var(--bg); stroke: rgba(150, 165, 210, 0.6); stroke-width: 1.5; }
+.scada .sc-plc.hot { stroke: var(--red); fill: var(--red-dim); }
+.scada .sc-st { cursor: pointer; outline: none; }
+.scada .sc-hit { fill: transparent; }
+.scada .sc-st:hover .sc-hit { fill: rgba(61, 139, 255, 0.07); }
+.scada .sc-st.sel .sc-hit { fill: rgba(61, 139, 255, 0.12); stroke: rgba(156, 196, 255, 0.6); stroke-width: 1; }
+.scada .sc-st:focus-visible .sc-hit { stroke: var(--blue-edge); stroke-width: 2; }
+.scada .sc-st.hot .sc-name, .scada .sc-st.hot .sc-big { fill: var(--red); }
+.scada .sc-st.strained .sc-name { fill: var(--amber); }
+.sc-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-faint); font-family: var(--mono); }
+
+/* ── Engine tab (Engine.jsx): the causal engine's ranking ── */
+.eng-h { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.eng-h .btn { margin-left: auto; }
+.eng-t { width: 100%; border-collapse: collapse; }
+.eng-t th { text-align: left; font-family: var(--mono); font-weight: 400; font-size: calc(10.5px * var(--fz)); letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-faint); padding: 4px 12px 6px 0; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.eng-t td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.eng-t .r { text-align: right; white-space: nowrap; }
+.eng-t .m { white-space: nowrap; font-weight: 600; }
+.eng-t .m .glyph { margin-right: 8px; vertical-align: 0; }
+.eng-t tr.root .m { color: var(--red); }
+.eng-t tr.effect td { color: var(--text-weak); }
+.eng-c { display: inline-flex; align-items: center; gap: 8px; }
+.eng-c .meter { width: 90px; }
+.eng-c .meter.hot i { background: var(--red); }
+.eng-t .echips { gap: 4px; }
+.eng-raw { margin: 0; font-family: var(--mono); font-size: calc(11px * var(--fz)); color: var(--text-weak); white-space: pre; }
+.eng-empty p + p { margin-top: 8px; }

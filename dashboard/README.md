@@ -4,6 +4,17 @@ The VISR dashboard is a Next.js **static export** (no Node server at runtime) se
 nginx also proxies `/api/` to the in-cluster API gateway (`api.aiops.svc:8088`), so the browser uses
 one origin (no CORS, no second exposed port). The page fetches live data from `/api/*`.
 
+## Added views (branch original-plus-tabs)
+
+- **SCADA** (map, next to FLOOR and EDGE): the plant as a SCADA overview, one line per power rail with
+  its machines as stations (current, temperature or throughput), then the coolant loop and the PLCs.
+  Same colours and glyphs as the rest of the console: circle normal, triangle affected, square root
+  cause. A click on a station selects the machine. `Scada.jsx`.
+- **Engine** (detail tab, after Selected): the causal engine's raw output before the narrator words
+  it. Every machine that moved, ranked: root cause, other candidate causes by confidence, then the
+  effects, with confidence, link strength, evidence and when it moved. "raw json" shows `/api/graph`
+  as the engine returned it. `Engine.jsx`.
+
 ## The operator console (LOG-062)
 
 The dashboard is one static screen with no page scroll. Every panel has a fixed place, and only

@@ -4,6 +4,7 @@ import Fleet from "./Fleet";
 import Tags from "./Tags";
 import Trends from "./Trends";
 import Edge from "./Edge";
+import Engine from "./Engine";
 
 // The detail tabs (ISA-101 level 3). Only one body mounts at a time, so the Grafana frames and
 // the fleet forms cost nothing while their tab is closed. A badge shows a count, and it turns
@@ -14,6 +15,7 @@ export default function Tabs({ d, tab, setTab, sel, picked, auto, clearPick, foc
   const pods = d.derived.podRows;
   const TABS = [
     { id: "selected", label: "Selected", badge: sel },
+    { id: "engine", label: "Engine", badge: d.derived.root?.pod ? "root" : null, warn: !!d.derived.root?.pod },
     { id: "fleet", label: "Fleet", badge: plcs.length ? String(plcs.length) : null, warn: plcs.some((p) => p.state !== "RUN") },
     { id: "tags", label: "Tags", badge: tags.length ? String(tags.length) : null, warn: tags.some((t) => t.quality !== "GOOD") },
     { id: "trends", label: "Trends" },
@@ -31,6 +33,7 @@ export default function Tabs({ d, tab, setTab, sel, picked, auto, clearPick, foc
       </header>
       <div className="pnl-b">
         {tab === "selected" && <Selected plant={d.plant} scada={d.scada} sel={sel} picked={picked} auto={auto} hasRoot={!!d.derived.root?.pod} onClear={clearPick} />}
+        {tab === "engine" && <Engine d={d} />}
         {tab === "fleet" && <Fleet fleet={d.fleet} tasks={d.tasks} profiles={d.profiles} plant={d.plant} onChanged={d.fleetChanged} focus={focusPlc} />}
         {tab === "tags" && <Tags scada={d.scada} />}
         {tab === "trends" && <Trends />}

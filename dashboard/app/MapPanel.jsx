@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Panel from "./Panel";
 import Glyph from "./Glyph";
 import Floor from "./Floor";
+import Scada from "./Scada";
 
 // The 3D causal graph is WebGL (it touches window), so it renders client-only.
 const Graph = dynamic(() => import("./Graph"), { ssr: false });
@@ -26,8 +27,9 @@ export default function MapPanel({ d, plane, setPlane, view, setView, sel, onPic
             </div>
           )}
           <div className="seg" role="group" aria-label="causal plane">
-            <button className={floor ? "on" : ""} onClick={() => setPlane("floor")}>floor</button>
-            <button className={!floor ? "on" : ""} onClick={() => setPlane("edge")}>edge</button>
+            <button className={floor ? "on" : ""} onClick={() => setPlane("floor")} title="the plant floor as a 3D hall">floor</button>
+            <button className={plane === "scada" ? "on" : ""} onClick={() => setPlane("scada")} title="the plant as a SCADA overview: rails, coolant loop and PLCs">scada</button>
+            <button className={plane === "edge" ? "on" : ""} onClick={() => setPlane("edge")}>edge</button>
           </div>
           <div className="seg" role="group" aria-label="map layout">
             <button className={focus ? "on" : ""} onClick={() => setFocus(!focus)} aria-pressed={focus} title="give the map the whole screen (Esc leaves)">focus</button>
@@ -35,7 +37,9 @@ export default function MapPanel({ d, plane, setPlane, view, setView, sel, onPic
         </>
       }>
       <div className="map-well">
-        {floor
+        {plane === "scada"
+          ? <div className="scada-well"><Scada plant={d.plant} statusOf={d.derived.statusOf} root={d.derived.root?.pod} sel={sel} onPick={onPick} /></div>
+          : floor
           ? <Floor plant={d.plant} graph={d.graph} selected={sel} onPick={onPick} view={view} />
           : <div className="graph3d"><Graph graph={d.derived.edgeGraph} topo={d.topo} /></div>}
         <div className="map-legend" aria-hidden="true">
