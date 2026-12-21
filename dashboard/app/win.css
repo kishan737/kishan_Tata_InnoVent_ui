@@ -1,0 +1,215 @@
+/* VISR classic Windows theme, after the Wise SCADA engineering tool (the reference the team picked):
+   a dark window title bar, a gray toolbar strip, gray "Control" chrome around white work areas, pane
+   title strips with a small coloured icon, a tree with dotted lines and +/- boxes, data grids with a
+   gray row-header column, flat gray push buttons and the Windows selection blue. The interface font
+   is the WinForms default, Microsoft Sans Serif, then Tahoma (both ship with Windows). Loaded after
+   globals.css in place of scifi.css; the layout is unchanged.
+   State colours stay meaningful only: green normal, amber affected, red root cause or alarm. */
+
+:root {
+  --void: #ffffff;
+  --bg: #f0f0f0;          /* SystemColors.Control */
+  --panel: #ffffff;       /* SystemColors.Window */
+  --panel-2: #f0f0f0;
+  --line: #d9d9d9;
+  --line-2: #a0a0a0;      /* SystemColors.ControlDark */
+  --text: #000000;
+  --text-weak: #333333;
+  --text-faint: #6d6d6d;  /* SystemColors.GrayText */
+  --normal: #808080;
+  --teal: #1e8c1e;
+  --teal-dim: rgba(30, 140, 30, 0.12);
+  --blue: #0078d7;        /* SystemColors.Highlight */
+  --blue-edge: #005a9e;
+  --blue-ink: #0050a0;
+  --amber: #c07000;
+  --amber-dim: rgba(255, 190, 0, 0.2);
+  --red: #c8102e;
+  --red-dim: rgba(200, 16, 46, 0.08);
+  --title: #5b5b5b;
+  --winfont: "Microsoft Sans Serif", Tahoma, "DejaVu Sans Condensed", "Liberation Sans Narrow", sans-serif;
+  --display: var(--winfont);
+  --mono: var(--winfont);
+  --fs: 12px;
+  --fz: 1;
+  --gap: 4px;
+}
+
+html, body { background: var(--bg); }
+body { color: var(--text); font-family: var(--winfont); font-size: 12px; }
+button, input, select { font-family: inherit; }
+a { color: var(--blue-ink); }
+.pnl-b { --fz: var(--txt, 1); }
+
+/* plain Windows text: no tracked uppercase, no shadows, no fixed-width digits that widen hyphens */
+.console *, .boot * { text-transform: none !important; letter-spacing: normal !important; text-shadow: none !important; font-variant-numeric: normal !important; }
+.console .lbl::first-letter, .console .seg button::first-letter, .console .as-cols span::first-letter,
+.console .vd-state span::first-letter, .console .actpill::first-letter, .console .map-legend span::first-letter,
+.console .lamp .k::first-letter, .console .eng-t th::first-letter, .console .tg-table th::first-letter,
+.console .sel-kind::first-letter, .console .as-rhead .rn::first-letter, .console .echip::first-letter { text-transform: uppercase; }
+.lbl { font-size: 12px; color: var(--text-faint); }
+.ico { display: inline-block; flex: none; vertical-align: -3px; margin-right: 6px; }
+
+/* ── the window: a dark title bar, then the toolbar strip ── */
+.console { padding: 0 var(--gap) var(--gap); grid-template-rows: 58px minmax(0, 1fr); gap: var(--gap); }
+.console > .cmdbar { margin: 0 calc(-1 * var(--gap)); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 26px 32px; gap: 0; background: var(--bg); border-bottom: 1px solid var(--line-2); }
+.cmdbar .brand { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; gap: 10px; padding: 0 8px; background: var(--title); color: #fff; }
+.brand-plate { background: none; border: 0; padding: 0; font-family: var(--winfont); font-size: 13px; font-weight: 700; color: #fff; box-shadow: none; }
+.brand-sub { display: inline; font-size: 13px; color: #fff; }
+.brand-sub::before { content: "–"; margin-right: 10px; color: #d0d0d0; }
+.cmdbar .lamps { grid-row: 2; padding: 0 6px; gap: 0; }
+.cmdbar .cmd-right { grid-row: 2; padding: 0 8px; gap: 8px; font-family: var(--winfont); font-size: 12px; color: var(--text); }
+.cmdbar .lamp { background: transparent; border: 0; border-right: 1px solid #c8c8c8; border-radius: 0; padding: 0 10px; height: 22px; font-family: var(--winfont); font-size: 12px; color: var(--text); }
+.cmdbar .lamp .k { color: var(--text); }
+.cmdbar .lamp .v { color: var(--text-weak); font-family: var(--winfont); }
+.cmdbar .lamp:hover { background: #e5f1fb; box-shadow: inset 0 0 0 1px #cce4f7; }
+.cmdbar .clock { color: var(--text); font-family: var(--winfont); font-size: 12px; font-weight: 400; }
+.review { border: 1px solid #c8c8c8 !important; border-radius: 0 !important; color: var(--text-faint); background: #fff; }
+
+/* ── panes: a gray title strip with an icon, a white work area, a thin dark frame ── */
+.pnl { background: var(--panel); border: 1px solid var(--line-2); border-radius: 0; box-shadow: none; }
+.pnl::before, .pnl::after, .pnl-t::before, .brk::before { display: none !important; }
+.pnl-h { height: 28px; background: var(--bg); border-bottom: 1px solid var(--line-2); padding: 0 4px 0 6px; gap: 8px; }
+.pnl-t { display: flex; align-items: center; padding-left: 0; font-family: var(--winfont); font-size: 14px; font-weight: 400; color: var(--text); }
+.pnl-m { font-family: var(--winfont); color: var(--text-faint); font-size: 12px; }
+.pnl-b { padding: 6px 8px; }
+.empty, .faint, .nil { color: var(--text-faint); }
+
+/* ── controls: flat Windows push buttons and toggle buttons ── */
+.btn { background: #e1e1e1; color: var(--text); border: 1px solid #adadad; border-radius: 0; font-family: var(--winfont); font-size: 12px; font-weight: 400; padding: 3px 12px; box-shadow: none; }
+.btn:hover:not(:disabled) { background: #e5f1fb; border-color: var(--blue); }
+.btn:active:not(:disabled) { background: #cce4f7; border-color: var(--blue-edge); }
+.btn.sm { font-size: 12px; padding: 1px 8px; }
+.btn.cmd { background: #e1e1e1; color: var(--text); border: 2px solid var(--blue); font-weight: 400; }
+.btn.cmd:hover:not(:disabled) { background: #e5f1fb; border-color: var(--blue); }
+.btn.warn { background: #e1e1e1; border-color: #adadad; color: var(--text); }
+.seg { background: transparent; border: 0; border-radius: 0; gap: 2px; }
+.seg button { background: #e1e1e1; border: 1px solid #adadad !important; color: var(--text); font-family: var(--winfont); font-size: 12px; padding: 1px 9px; }
+.seg button + button { border-left: 1px solid #adadad; }
+.seg button:hover { background: #e5f1fb; border-color: var(--blue) !important; }
+.seg button.on { background: #cce4f7; border-color: var(--blue-edge) !important; color: var(--text); box-shadow: none; }
+.btn:focus-visible, .tab:focus-visible, .seg button:focus-visible, .as-row:focus-visible, .as-rhead:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+input { background: #fff; color: var(--text); border: 1px solid #7a7a7a !important; border-radius: 0 !important; font-family: var(--winfont) !important; font-size: 12px !important; }
+input:focus { border-color: var(--blue) !important; outline: none; }
+
+/* ── tabs: a TabControl, the selected tab stands up and joins its white page ── */
+.tabbar { height: 26px; background: var(--bg); border-bottom: 1px solid var(--line-2); padding: 0 2px; gap: 0; align-items: flex-end; }
+.tab { height: 22px; margin: 0 0 -1px; padding: 0 10px; background: var(--bg); border: 1px solid var(--line-2); border-left-width: 0; border-radius: 0; font-family: var(--winfont); font-size: 12px; font-weight: 400; color: var(--text); }
+.tab:first-child { border-left-width: 1px; }
+.tab:hover { background: #e5f1fb; }
+.tab.on { color: var(--text); height: 25px; background: #fff; border-bottom-color: #fff; border-left-width: 1px; margin-left: -1px; font-weight: 400; box-shadow: none; }
+.tab .ico { margin-right: 5px; }
+.tab .bdg { background: transparent; color: var(--text-faint); border-radius: 0; font-family: var(--winfont); font-size: 12px; padding: 0; }
+.tab .bdg::before { content: "("; } .tab .bdg::after { content: ")"; }
+.tab .bdg.warn { background: transparent; color: var(--red); }
+
+/* ── assets as a tree view: +/- boxes, dotted lines, the Windows highlight ── */
+.assets { gap: 2px; }
+.as-cols { padding: 0 4px 2px 34px; font-family: var(--winfont); font-size: 12px; color: var(--text-faint); border-bottom: 1px solid var(--line); }
+.as-rail { border: 0; border-radius: 0; background: transparent; overflow: visible; position: relative; }
+.as-rhead { position: relative; background: transparent; border: 0; padding: 2px 4px 2px 22px; }
+.as-rhead::before { content: "−"; position: absolute; left: 4px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border: 1px solid #919191; background: #fff; font-size: 10px; line-height: 8px; text-align: center; color: #000; }
+.as-rhead .rn, .as-rhead .rv { font-family: var(--winfont); font-size: 12px; }
+.as-rhead .rn { font-weight: 700; }
+.as-rhead .rv { font-weight: 400; }
+.as-rhead .rv small, .as-row .v small { font-family: var(--winfont); color: var(--text-faint); }
+.as-row { position: relative; padding: 1px 4px 1px 34px; border-top: 0; min-height: 21px; font-family: var(--winfont); font-size: 12px; }
+.as-row::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 1px dotted #a0a0a0; }
+.as-row::after { content: ""; position: absolute; left: 8px; top: 50%; width: 14px; border-top: 1px dotted #a0a0a0; }
+.as-rail > .as-row:last-of-type::before { bottom: 50%; }
+.as-row .nm { font-weight: 400; }
+.as-row .v { font-family: var(--winfont); font-size: 12px; }
+.as-row:hover, .as-rhead:hover { background: #e5f1fb; }
+.as-row.sel, .as-rhead.sel { background: var(--blue); color: #fff; box-shadow: none; }
+.as-row.sel .t, .as-row.sel .v, .as-row.sel small, .as-rhead.sel .rv small { color: #fff !important; }
+.as-loopnote, .as-details { font-family: var(--winfont); }
+.band { background: #fff; border: 1px solid #a0a0a0; border-radius: 0; box-shadow: none; }
+.meter { background: #fff; border: 1px solid #a0a0a0; border-radius: 0; }
+.meter i { background: #06b025; }   /* the Windows progress-bar green */
+.meter.strained i { background: var(--amber); }
+.meter.hot i { background: var(--red); }
+
+/* ── map well ── */
+.map-well { background: #fff; }
+.map-well::after { display: none; }
+.map-legend { background: #fff; border: 1px solid var(--line-2); border-radius: 0; color: var(--text); opacity: 1; font-family: var(--winfont); }
+
+/* ── verdict ── */
+.vd { gap: 6px; }
+.vd-state { background: var(--bg); border: 1px solid var(--line-2); font-family: var(--winfont); font-size: 12px; }
+.vd.root .vd-state { background: #fde7e9; border-color: #e3a4ab; color: var(--red); box-shadow: none; }
+.vd.forecast .vd-state { background: #fff4ce; border-color: #e6c76b; color: #6b4a00; box-shadow: none; }
+.vd.recovering .vd-state { background: #dff6dd; border-color: #9fd39a; color: #105a10; box-shadow: none; }
+.vd-t { font-family: var(--winfont); }
+.vd-who { font-family: var(--winfont); font-size: 20px; font-weight: 700; color: var(--text); }
+.vd.root .vd-who { color: var(--red); }
+.vd-grid > dt, .vd-grid > dd { border-top-color: var(--line); padding: 6px 0; }
+.vd-reason, .vd-narr, .vd-chain, .vd-aff, .vd-ph .ph { font-family: var(--winfont); font-size: 12px; }
+.vd-meter b { font-family: var(--winfont); }
+.echip { background: var(--bg); border: 1px solid #adadad; border-radius: 0; color: var(--text); font-family: var(--winfont); font-size: 12px; padding: 0 6px; }
+.c-vic, .vd-aff .c-vic { color: #9a5800; }
+
+/* ── actions and the event log ── */
+.rec { border: 1px solid var(--line-2); border-radius: 0; background: #fff; padding: 6px 8px; }
+.rec.exec { background: #fff; border-color: var(--blue); }
+.actpill { font-family: var(--winfont); border-radius: 0; border-color: #adadad; color: var(--text); background: var(--bg); }
+.actpill.act { color: var(--text); border-color: var(--blue); }
+.rec .ct, .rec .ds, .ev-row, .evlog { font-family: var(--winfont); }
+
+/* ── data grids: column headers, a gray row-header column, cell lines ── */
+.eng-t, .tg-table { border: 1px solid var(--line-2); border-collapse: collapse; }
+.eng-t th, .tg-table th { background: #fff; color: var(--text); font-family: var(--winfont); font-size: 12px; font-weight: 400; border: 1px solid #d0d0d0; border-bottom-color: #a0a0a0; padding: 3px 6px; }
+.eng-t td, .tg-table td { border: 1px solid #e0e0e0; padding: 3px 6px; font-family: var(--winfont); font-size: 12px; }
+.eng-t td:first-child, .eng-t th:first-child { white-space: nowrap; background: var(--bg); color: var(--text-faint); text-align: center; width: 26px; border-right-color: #a0a0a0; }
+.eng-t tr.root td:first-child::before { content: "►"; color: #000; font-size: 8px; margin-right: 3px; vertical-align: 1px; }
+.eng-t tr:hover td:not(:first-child) { background: #e5f1fb; }
+.eng-t td:nth-child(3) { white-space: nowrap; }
+.eng-raw { font-family: Consolas, "Courier New", monospace; color: var(--text); background: #fff; border: 1px solid var(--line-2); padding: 6px; }
+.eng-h .faint { font-family: var(--winfont); }
+
+/* ── SCADA view ── */
+.scada .sc-sec, .scada .sc-lbl, .scada .sc-big, .scada .sc-u, .scada .sc-val, .scada .sc-note, .scada .sc-name { font-family: var(--winfont); }
+.scada .sc-sec { fill: var(--text-faint); font-size: 13px; }
+.scada .sc-box { fill: #fff; stroke: #a0a0a0; rx: 0; }
+.scada .sc-box.strained { stroke: var(--amber); stroke-width: 2; }
+.scada .sc-lbl { fill: var(--text); font-weight: 700; }
+.scada .sc-big { fill: var(--text); font-weight: 400; }
+.scada .sc-u, .scada .sc-note { fill: var(--text-faint); }
+.scada .sc-val { fill: var(--text); }
+.scada .sc-name { fill: var(--text); }
+.scada .sc-line { stroke: #808080; }
+.scada .sc-line.strained { stroke: var(--amber); }
+.scada .sc-line.pipe { stroke: #3c78b4; }
+.scada .sc-line.net { stroke: #a0a0a0; }
+.scada .sc-mk.ok { fill: #fff; stroke: var(--teal); }
+.scada .sc-mk.trip { fill: #fff; }
+.scada .sc-plc { fill: var(--bg); stroke: #6d6d6d; }
+.scada .sc-st:hover .sc-hit { fill: #e5f1fb; }
+.scada .sc-st.sel .sc-hit { fill: #cce4f7; stroke: #99c9ef; }
+
+/* ── splitters, scrollbars ── */
+.split:hover::after, .split:active::after { background: var(--blue); box-shadow: none; }
+* { scrollbar-color: #c1c1c1 #f0f0f0; }
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track { background: #f0f0f0; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border: 3px solid #f0f0f0; border-radius: 0; }
+
+/* ── start-up self-check: a plain dialog ── */
+.boot { background: var(--bg); }
+.boot-panel { background: var(--bg); border: 1px solid #a0a0a0; border-radius: 0; box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.25); }
+.boot-panel::before, .boot-panel::after { display: none; }
+.boot-brand b { background: var(--title); border: 0; color: #fff; box-shadow: none; padding: 3px 10px; border-radius: 0; font-family: var(--winfont); font-size: 14px; }
+.boot-brand span, .boot-row, .boot-foot { font-family: var(--winfont); font-size: 12px; }
+
+/* folds, the lamp pill and focus mode (kept from the dark theme layer) */
+.as-details, .fold-h { display: inline-flex; align-items: center; gap: 6px; padding: 1px 6px; border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--blue-ink); font-size: 12px; cursor: pointer; }
+.as-details:hover, .fold-h:hover { border-color: #cce4f7; background: #e5f1fb; }
+.as-details { margin: 0 0 2px 34px; }
+.fold { display: flex; flex-direction: column; gap: 4px; }
+.fold-h { width: 100%; justify-content: space-between; padding-left: 0; color: var(--text); }
+.fold-c { color: var(--text-faint); font-size: 12px; }
+.fold-b { display: flex; flex-direction: column; gap: 4px; }
+.lamp-pill { cursor: pointer; }
+.console.focus { grid-template-columns: minmax(0, 1fr); }
+.console.focus > .col-l, .console.focus > .col-r { display: none; }
+.console.focus > .col-c > .tabs, .console.focus > .col-c > .split { display: none; }

@@ -77,6 +77,7 @@ export default function CommandBar({ d, review, text }) {
     <header className="cmdbar">
       <div className="brand">
         <span className="brand-plate">VISR</span>
+        <span className="brand-sub">Root-cause analysis, plant floor</span>
       </div>
       <div className="lamps">
         {shown.map((l) => <Lamp key={l.k} {...l} />)}

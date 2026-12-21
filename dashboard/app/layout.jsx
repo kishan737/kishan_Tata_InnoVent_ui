@@ -1,5 +1,5 @@
 import "./globals.css";
-import "./wise.css";   // the light engineering-tool theme: loaded after globals.css, in place of the dark scifi.css
+import "./win.css";   // the classic Windows engineering-tool theme: loaded after globals.css, in place of the dark scifi.css
 import localFont from "next/font/local";
 
 // The interface face is Segoe UI, the Windows system font. Noto Sans (SIL Open Font License) is

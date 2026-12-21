@@ -5,6 +5,7 @@ import Tags from "./Tags";
 import Trends from "./Trends";
 import Edge from "./Edge";
 import Engine from "./Engine";
+import Icon from "./Icon";
 
 // The detail tabs (ISA-101 level 3). Only one body mounts at a time, so the Grafana frames and
 // the fleet forms cost nothing while their tab is closed. A badge shows a count, and it turns
@@ -26,7 +27,7 @@ export default function Tabs({ d, tab, setTab, sel, picked, auto, clearPick, foc
       <header className="tabbar" role="tablist">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} className={`tab${tab === t.id ? " on" : ""}`} onClick={() => setTab(t.id)}>
-            {t.label}
+            <Icon name={t.id} />{t.label}
             {t.badge && <span className={`bdg${t.warn ? " warn" : ""}`}>{t.badge}</span>}
           </button>
         ))}

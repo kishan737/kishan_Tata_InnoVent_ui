@@ -547,3 +547,4 @@ button { font-family: inherit; color: inherit; }
 .vd-aff .c-vic { color: var(--amber); }
 .vd-grid .echips { display: flex; gap: 6px; flex-wrap: wrap; }
 .eng-t td:nth-child(3) { white-space: nowrap; }
+.brand-sub, .ico { display: none; }
