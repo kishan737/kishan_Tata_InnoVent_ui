@@ -1,0 +1,115 @@
+/* VISR plain theme: the original console layout without the hologram look.
+   Loaded after globals.css instead of scifi.css. A neutral graphite ground, solid panels, one
+   sans-serif typeface in sentence case, readable text, and colour only where it means something:
+   green for normal markers, amber for a warning, red for an alarm, steel blue for a command. */
+
+:root {
+  --void: #0f1215;
+  --bg: #14181c;
+  --panel: #1b2025;
+  --panel-2: #22282e;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.15);
+  --text: #e9edf0;
+  --text-weak: rgba(233, 237, 240, 0.78);
+  --text-faint: rgba(233, 237, 240, 0.58);
+  --normal: #8b969f;
+  --teal: #4fae7f;
+  --teal-dim: rgba(79, 174, 127, 0.16);
+  --blue: #2c67a8;
+  --blue-edge: #4c88cc;
+  --blue-ink: #a8c6ea;
+  --amber: #f0a030;
+  --amber-dim: rgba(240, 160, 48, 0.14);
+  --red: #f0505e;
+  --red-dim: rgba(240, 80, 94, 0.15);
+  --fs: 14px;
+  --fz: 1.08;
+  --gap: 10px;
+}
+
+body { background: var(--bg); }
+/* the font variable lives on the wrapper (app/(main)/layout.jsx), so the font tokens are set there */
+.plain-root {
+  --display: var(--font-ui), "Segoe UI", system-ui, sans-serif;
+  --mono: var(--font-ui), "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-ui), "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.plain-root button, .plain-root input { font-family: inherit; }
+a { color: var(--blue-ink); }
+.pnl-b { --fz: calc(var(--txt, 1) * 1.12); }
+
+/* sentence case everywhere, no tracked-out labels */
+.console *, .boot * { text-transform: none !important; letter-spacing: normal !important; text-shadow: none !important; }
+
+/* solid panels, no glass, no corner brackets, no glow */
+.pnl { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: none; }
+.pnl::before, .pnl::after, .pnl-t::before, .brk::before { display: none !important; }
+.pnl-h { background: transparent; border-bottom: 1px solid var(--line); height: 40px; }
+.pnl-t { padding-left: 2px; font-size: calc(15px * var(--fz)); font-weight: 600; }
+.brand-plate { background: none; border: 0; padding: 0 4px; font-size: 22px; font-weight: 700; letter-spacing: 0.12em !important; box-shadow: none; }
+.cmdbar { background: transparent; border-bottom: 1px solid var(--line); }
+.lamp { background: transparent; box-shadow: none; }
+.clock { color: var(--text); font-weight: 600; }
+.map-well { background: #101417; }
+.map-well::after { box-shadow: none; }
+.map-legend { background: rgba(20, 24, 28, 0.85); opacity: 1; }
+
+/* controls */
+.btn, .seg { background: var(--panel-2); box-shadow: none !important; }
+.btn { font-weight: 600; }
+.btn.cmd { background: var(--blue); border-color: var(--blue); }
+.btn.cmd:hover:not(:disabled) { background: #3574bb; border-color: #3574bb; }
+.seg button.on, .tab.on { background: var(--blue); color: #fff; box-shadow: none !important; }
+.tab { font-weight: 500; }
+
+/* assets, verdict and the rest: no gradients or glows */
+.as-rail { background: transparent; }
+.as-rhead { background: rgba(255, 255, 255, 0.03); }
+.as-row.sel, .as-rhead.sel { background: rgba(76, 136, 204, 0.18); box-shadow: inset 3px 0 0 var(--blue-edge); }
+.band { box-shadow: none; }
+.vd.root .vd-state, .vd.forecast .vd-state, .vd.recovering .vd-state { box-shadow: none; }
+.echip { background: var(--panel-2); border-color: var(--line-2); }
+.split:hover::after, .split:active::after { background: var(--blue-edge); box-shadow: none; }
+
+/* the start-up self-check, plain */
+.boot { background: var(--bg); }
+.boot-panel { background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: none; }
+.boot-panel::before, .boot-panel::after { display: none; }
+.boot-brand b { background: none; border: 0; box-shadow: none; padding: 0; letter-spacing: 0.14em !important; }
+.boot-row.ok .st { color: var(--teal); }
+
+/* the console appears without a fade */
+.console { animation: none; }
+
+/* folds, the lamp pill and focus mode (kept from the classic theme layer) */
+.as-details, .fold-h { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--text-weak); font-family: var(--mono); font-size: calc(10.5px * var(--fz)); letter-spacing: 0.6px; cursor: pointer; }
+.as-details:hover, .fold-h:hover { color: var(--text); border-color: var(--line); }
+.as-details:focus-visible, .fold-h:focus-visible, .lamp-pill:focus-visible { outline: 2px solid var(--blue-edge); outline-offset: 1px; }
+.as-details { margin: 2px 0 2px 21px; }
+.fold { display: flex; flex-direction: column; gap: 4px; }
+.fold-h { width: 100%; justify-content: space-between; padding-left: 0; }
+.fold-h .lbl { color: var(--text-faint); }
+.fold.on .fold-h .lbl { color: var(--text-weak); }
+.fold-c { color: var(--text-faint); font-size: 12px; }
+.fold-b { display: flex; flex-direction: column; gap: 6px; }
+/* the lamps: the healthy ones fold into one pill */
+.lamp-pill { cursor: pointer; color: var(--text-weak); }
+.lamp-pill:hover { border-color: var(--line-2); color: var(--text); }
+.lamp-pill.on { border-color: var(--line-2); }
+/* the sidebar breathes: one calm line per machine */
+.assets { gap: 10px; }
+.as-row { min-height: 28px; }
+.as-cols { margin-bottom: -4px; }
+/* focus: the map takes the whole screen; the stored column sizes are untouched */
+.console.focus { grid-template-columns: minmax(0, 1fr); }
+.console.focus > .col-l, .console.focus > .col-r { display: none; }
+.console.focus > .col-c > .tabs, .console.focus > .col-c > .split { display: none; }
+
+/* sentence case: small labels start with a capital, and read at a size a projector can carry */
+.console .lbl, .console .seg button, .console .as-cols, .console .vd-state, .console .actpill, .console .map-legend span,
+.console .lamp .k, .console .kv span, .console .fold-h .lbl { font-size: calc(12.5px * var(--fz)) !important; }
+.console .lbl::first-letter, .console .seg button::first-letter, .console .vd-state b::first-letter, .console .vd-state span::first-letter,
+.console .actpill::first-letter, .console .map-legend span::first-letter, .console .lamp .k::first-letter,
+.console .as-cols span::first-letter, .console .tab::first-letter, .console .kv span::first-letter { text-transform: uppercase; }

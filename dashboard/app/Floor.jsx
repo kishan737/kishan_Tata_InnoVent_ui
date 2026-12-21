@@ -70,6 +70,15 @@ const LOOKS = {
     ambient: [0xffffff, 0.7], hemi: [0xffffff, 0x9aa3a8, 0.55], sun: [0xffffff, 0.85],
   },
 };
+// "graphite": the plain theme of the main console. Dark neutral gray, no luminous blue.
+LOOKS.graphite = {
+  bg: 0x101417, slab: 0x171c20, wall: 0x1c2227, window: 0x2a333a,
+  body: 0x4a545c, bodyTripped: 0x2a3036, wire: 0x3d464e, pipe: 0x2f4a55,
+  holo: 0x6b7780, holoBright: 0xc9d3da, grid: 0x262d33, flow: 0xa8c6ea, coolant: 0x6fa6c0,
+  red: 0xf0505e, amber: 0xf0a030, teal: 0x4fae7f, sel: 0xe9edf0, text: "#e9edf0",
+  plateBg: "rgba(20, 24, 28, 0.9)", plateEdge: "rgba(255, 255, 255, 0.22)", plateFont: "Barlow, 'Segoe UI', sans-serif",
+  ambient: [0xffffff, 0.55], hemi: [0xdde4ea, 0x101417, 0.5], sun: [0xffffff, 0.8],
+};
 const C = { ...LOOKS.holo };
 const GAP = 50, PSU_W = 34, BUS_Y = 122, ROW_Z = 62, PIPE_Y = 3;
 
