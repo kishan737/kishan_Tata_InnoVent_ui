@@ -4,7 +4,29 @@ The VISR dashboard is a Next.js **static export** (no Node server at runtime) se
 nginx also proxies `/api/` to the in-cluster API gateway (`api.aiops.svc:8088`), so the browser uses
 one origin (no CORS, no second exposed port). The page fetches live data from `/api/*`.
 
-## The operator console (LOG-062)
+## The redesigned console (two screens)
+
+The console now opens on two screens built for a live demo. The look follows ISA-101: a gray ground,
+gray for everything normal, red (square) for an alarm, amber (triangle) for a warning, and blue for
+a command. One typeface, Barlow (SIL Open Font License, self-hosted in `app/fonts`). A Light and a
+Dark theme sit in the top bar.
+
+| Path | Screen |
+|---|---|
+| `/` | **Operations**: the SCADA overview (power rails, coolant loop, PLC network), the verdict with its action, the alarms, the event log, and four live trends |
+| `/analysis` | **Analysis**: how VISR got there, step by step: 1 Sense, 2 Detect, 3 Causal engine (its raw output, with a "raw JSON" button), 4 AI verdict (the local model's words and an Ask box), 5 Act through the PLC, 6 Verify (the measured recovery) |
+| `/classic` | The previous console (3D floor, tabs), kept as a fallback |
+
+- The trends are drawn by the console itself from the 5 s plant poll, not by Grafana frames. They
+  start empty when the page opens and keep 15 minutes. **Open the console a few minutes before a
+  demo** so the graphs have history. Grafana still runs and the classic console still embeds it.
+- The new screens are in `app/(ops)/` (the pages) and `app/ops/` (the parts and `ops.css`). They read
+  the same data hook as the classic console (`app/lib/useConsoleData.js`).
+- In `next dev` the screens show the design-review mock (`?mock=steady`, `?mock=incident`, ...). The
+  dev build also seeds 12 minutes of made-up trend history so the graphs can be reviewed. The
+  production build never seeds.
+
+## The classic operator console (LOG-062, now at /classic)
 
 The dashboard is one static screen with no page scroll. Every panel has a fixed place, and only
 panel bodies scroll. The primary target is 1920×1080 at 100 % zoom. From 1280 to 1599 px wide, or
